@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#073b68"><title>AUDIOCONVERT MP3 & MP4</title>
+<style>
+*{box-sizing:border-box}body{margin:0;min-height:100vh;padding:24px 14px;font-family:system-ui;background:radial-gradient(ellipse at 10% 0%,#15517b,transparent 45%),linear-gradient(145deg,#061421,#0b2941);color:#f4fbff}
+main{max-width:680px;margin:4vh auto}.brand{display:flex;align-items:center;gap:12px;margin-bottom:28px}.logo{width:48px;height:48px;border-radius:15px;background:linear-gradient(145deg,#49d4e8,#168bd2);display:grid;place-items:center;font-size:25px;color:#05243b}.brand b{letter-spacing:.1em}.brand small{display:block;color:#a9bfd0;font-size:11px}
+h1{font-size:clamp(30px,7vw,44px);line-height:1.08;margin:0 0 10px}h1 span{color:#49d4e8}.sub{color:#a9bfd0;line-height:1.6;margin:0 0 24px}.panel{background:linear-gradient(160deg,#153953,#0a2236);border:1px solid #37617c;border-radius:24px;padding:22px;box-shadow:0 22px 60px #0005}
+label{display:block;font-size:13px;color:#b8ccda;margin:15px 0 7px}input,select{width:100%;padding:14px;border-radius:12px;background:#071d30;color:white;border:1px solid #315b78;font:inherit}input[type=file]{padding:12px}
+.modes{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin:10px 0}.mode{padding:15px;border:1px solid #315b78;border-radius:14px;text-align:center;cursor:pointer;background:#0a2236}.mode.active{border-color:#49d4e8;background:#103b52}.mode b{font-size:20px;color:#49d4e8}.mode small{display:block;color:#a9bfd0;margin-top:4px}
+button{width:100%;border:0;border-radius:12px;padding:15px;margin-top:18px;background:linear-gradient(100deg,#1d9bdb,#36c8d5);color:#04263b;font-weight:800;font-size:15px;cursor:pointer}button:disabled{opacity:.5}
+#status{font-size:13px;color:#b8ccda;margin-top:15px;min-height:22px;overflow-wrap:anywhere}.note{font-size:12px;line-height:1.6;color:#9fb7c9;margin:18px 2px}.foot{text-align:center;color:#7895aa;font-size:11px;margin-top:22px}
+</style></head>
+<body><main>
+<div class="brand"><div class="logo">♫</div><div><b>AUDIOCONVERT</b><small>MP3 • MP4 CONVERTER</small></div></div>
+<h1>Audio & video <span>converter.</span></h1><p class="sub">Konversi file audio/video milikmu menjadi MP3 atau MP4.</p>
+<section class="panel">
+<label for="media">Pilih file dari perangkat</label><input id="media" type="file" accept="video/*,audio/*">
+<label>Format hasil</label><div class="modes">
+<div class="mode active" data-format="mp3"><b>♫ MP3</b><small>Ekstrak audio</small></div>
+<div class="mode" data-format="mp4"><b>▶ MP4</b><small>Konversi video</small></div>
+</div>
+<label for="quality">Kualitas</label><select id="quality"><option value="128">MP3 • 128 kbps</option><option value="192" selected>MP3 • 192 kbps</option><option value="320">MP3 • 320 kbps</option><option value="720">MP4 • 720p</option><option value="1080">MP4 • 1080p</option></select>
+<button id="go" disabled>Konversi & unduh</button><div id="status" role="status">Pilih file untuk memulai.</div>
+</section>
+<p class="note"><b>Tentang tautan YouTube:</b> aplikasi ini tidak mengambil atau membypass stream YouTube. Untuk video milikmu, unduh melalui fitur resmi YouTube Studio bila tersedia, lalu unggah file ke sini. Konversi hanya untuk konten yang kamu miliki atau punya izin untuk digunakan.</p>
+<div class="foot">AUDIOCONVERT • RESPONSIVE WEB APP</div>
+</main>
+<script>
+let format='mp3';const modes=[...document.querySelectorAll('.mode')],file=document.querySelector('#media'),go=document.querySelector('#go'),quality=document.querySelector('#quality'),status=document.querySelector('#status');
+function sync(){quality.innerHTML=format==='mp3'?'<option value="128">128 kbps</option><option value="192" selected>192 kbps</option><option value="320">320 kbps</option>':'<option value="720">720p</option><option value="1080" selected>1080p</option>';go.disabled=!file.files.length}
+modes.forEach(el=>el.addEventListener('click',()=>{format=el.dataset.format;modes.forEach(x=>x.classList.toggle('active',x===el));sync()}));
+file.addEventListener('change',sync);
+go.addEventListener('click',async()=>{if(!file.files[0])return;go.disabled=true;status.textContent='Mengunggah dan mengonversi…';const fd=new FormData();fd.append('media',file.files[0]);fd.append('format',format);fd.append('quality',quality.value);try{const r=await fetch('/convert',{method:'POST',body:fd});if(!r.ok){const j=await r.json();throw Error(j.error||'Konversi gagal.')}const blob=await r.blob(),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=(file.files[0].name.replace(/\.[^.]+$/,'')||'hasil')+'.'+format;a.click();URL.revokeObjectURL(url);status.textContent='Selesai. File berhasil disiapkan.'}catch(e){status.textContent=e.message}finally{go.disabled=false}});
+</script></body></html>
